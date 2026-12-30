@@ -1,75 +1,91 @@
-// list.js: append createBookActions(book) to each row's actions cell.
-// Alternatively, call isLate(book.returnDate), editBook(book.id) and deleteBook(book.id).
-function isLate(returnDate) {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  const today = `${now.getFullYear()}-${month}-${day}`;
-  // HTML date inputs use YYYY-MM-DD. A book due today is still on time.
-  return Boolean(returnDate && returnDate < today);
-}
+(() => {
+  "use strict";
+  const { readBooks, saveBooks, isValidDate } = window.BookLending;
+  const message = document.getElementById("list-message");
 
-function changeLoan(id, update) {
-  try {
-    const books = JSON.parse(localStorage.getItem("books") || "[]");
-    const index = books.findIndex(book => book.id != null && String(book.id) === String(id));
-    if (index === -1) {
-      alert("This loan was not found. Please refresh the page.");
-      return false;
+  function report(text, type = "error") {
+    message.dataset.type = type;
+    message.textContent = text;
+  }
+
+  function isLate(returnDate) {
+    if (!isValidDate(returnDate)) return false;
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return returnDate < `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Read again after editing so newer loans are preserved.
+  function update(id, change, success) {
+    try {
+      const books = readBooks();
+      const index = books.findIndex(book => book.id === id);
+      if (index === -1) {
+        window.renderBooks?.();
+        report("This loan is no longer in the list.");
+        return;
+      }
+      change(books, index);
+      saveBooks(books);
+      report(success, "success");
+    } catch (error) {
+      report(`Could not update the loan. Check browser storage. ${error.message}`);
     }
-    if (!update(books, index)) return false;
-    localStorage.setItem("books", JSON.stringify(books));
-  } catch {
-    alert("Could not read or save the book list. Check your browser storage.");
-    return false;
   }
 
-  if (typeof renderBooks === "function") renderBooks();
-  else window.location.reload();
-  return true;
-}
+  function createActions(book) {
+    const actions = document.createElement("div");
+    const label = `${book.bookName} for ${book.studentId}`;
 
-function editBook(id, newDate) {
-  return changeLoan(id, (books, index) => {
-    const book = books[index];
-    const date = newDate ?? prompt("New return date (YYYY-MM-DD)", book.returnDate);
-    if (date === null) return false;
-    const parsed = new Date(date);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000") ||
-        Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
-      alert("Enter a valid return date in YYYY-MM-DD format.");
-      return false;
+    function button(text, handler) {
+      const control = document.createElement("button");
+      control.type = "button";
+      control.textContent = text;
+      control.setAttribute("aria-label", `${text}: ${label}`);
+      control.addEventListener("click", handler);
+      return control;
     }
-    book.returnDate = date;
-    return true;
-  });
-}
 
-function deleteBook(id) {
-  return changeLoan(id, (books, index) => {
-    const book = books[index];
-    if (!confirm(`Remove "${book.bookName}" returned by ${book.studentId}?`)) return false;
-    books.splice(index, 1);
-    return true;
-  });
-}
+    function showButtons() {
+      actions.replaceChildren(button("Edit date", edit), button("Returned", remove));
+    }
 
-function createBookActions(book) {
-  const actions = document.createElement("span");
-  if (isLate(book.returnDate)) {
-    const badge = document.createElement("strong");
-    badge.textContent = "Late";
-    badge.style.color = "#b91c1c";
-    actions.append(badge, " ");
+    function edit() {
+      const input = document.createElement("input");
+      input.type = "date";
+      input.required = true;
+      input.value = book.returnDate;
+      input.setAttribute("aria-label", `Return date for ${label}`);
+      const save = button("Save", () => {
+        if (!isValidDate(input.value)) {
+          report("Enter a valid return date.");
+          input.focus();
+          return;
+        }
+        update(book.id, (books, index) => {
+          books[index].returnDate = input.value;
+        }, `Return date updated for ${label}.`);
+      });
+      const cancel = button("Cancel", () => {
+        showButtons();
+        actions.firstChild.focus();
+        report("Edit cancelled.", "info");
+      });
+      actions.replaceChildren(input, save, cancel);
+      input.focus();
+    }
+
+    function remove() {
+      if (!window.confirm(`Mark ${label} as returned and remove this loan?`)) return;
+      update(book.id, (books, index) => {
+        books.splice(index, 1);
+      }, `Returned: ${label}.`);
+    }
+
+    showButtons();
+    return actions;
   }
-  function addButton(label, onClick) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.addEventListener("click", onClick);
-    actions.append(button, " ");
-  }
-  addButton("Edit date", () => editBook(book.id));
-  addButton("Delete", () => deleteBook(book.id));
-  return actions;
-}
+
+  window.BookChanges = { isLate, createActions };
+})();
