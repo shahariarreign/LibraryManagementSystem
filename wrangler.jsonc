@@ -1,0 +1,5 @@
+{
+  "name": "team-orion-book-lending",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./public" }
+}
