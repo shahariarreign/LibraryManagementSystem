@@ -1,1 +1,27 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Lending List · Team Orion</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172c36;background:#f1f5f4;color-scheme:light}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:40px 20px}header{margin-bottom:30px}.eyebrow{color:#287465;font-size:.8rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3rem);margin:10px 0}header p,.help{color:#52656c;line-height:1.6}.layout{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:start}.panel{background:white;border:1px solid #dce5e2;border-radius:16px;padding:24px;box-shadow:0 5px 20px #142e2410}h2{font-size:1.2rem;margin:0 0 20px}label{display:block;font-size:.9rem;font-weight:650;margin:18px 0 7px}input{width:100%;min-height:44px;border:1px solid #aebfba;border-radius:8px;padding:10px;font:inherit;background:white;color:inherit}input:focus,button:focus-visible{outline:3px solid #8ed4c3;outline-offset:2px}button{border:0;border-radius:8px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer;background:#12634f;color:white}form button{width:100%;margin-top:20px}.help{font-size:.85rem}.table-wrap{overflow-x:auto;margin-top:22px}table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}th,td{padding:14px 10px;border-bottom:1px solid #e4ebe8;vertical-align:middle}th{font-size:.78rem;color:#52656c}td button{padding:7px 10px;margin:3px;font-size:.8rem}.late{color:#a32626;background:#fff0ee;font-weight:700}.status-late{color:#a32626;font-weight:750}.status-current{color:#12634f}#form-message,#list-message{min-height:1.4em;font-size:.9rem}[data-type="error"]{color:#a32626}[data-type="success"]{color:#12634f}.empty-state{color:#52656c;text-align:center;padding:28px}footer{margin-top:26px;font-size:.8rem;color:#52656c}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:24px 14px}.panel{padding:20px}}
+</style>
+<script src="add.js" defer></script><script src="list.js" defer></script><script src="change.js" defer></script>
+</head>
+<body><main>
+<header><span class="eyebrow">Department Library / Team Orion</span><h1>Book Lending List</h1><p>See who has each book, when it is due, and what needs to come back.</p></header>
+<div class="layout">
+<section class="panel" aria-labelledby="lend-heading"><h2 id="lend-heading">Lend a book</h2>
+<form id="lend-form" novalidate>
+<label for="book-name">Book name</label><input id="book-name" name="bookName" required autocomplete="off" placeholder="e.g. Database System Concepts">
+<label for="student-id">Borrower’s student ID</label><input id="student-id" name="studentId" type="text" required placeholder="e.g. 202600123" autocomplete="off">
+<label for="return-date">Return date</label><input id="return-date" name="returnDate" type="date" required>
+<button type="submit">Lend book</button><p id="form-message" role="status" aria-live="polite"></p>
+</form><p class="help">All fields are required. Dates before today are Late. Books due today are on time.</p></section>
+<section class="panel" aria-labelledby="list-heading"><h2 id="list-heading">Borrowed books</h2>
+<label for="search-input">Search by book name</label><input id="search-input" type="search" placeholder="Type any part of a book name" autocomplete="off">
+<p id="list-message" role="status" aria-live="polite"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Book</th><th scope="col">Student ID</th><th scope="col">Return date</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="book-list"><tr><td colspan="5" class="empty-state">List module is awaiting integration.</td></tr></tbody></table></div>
+</section></div>
+<footer>Records are saved in this browser on this device. Use the same browser and site address to access them again. Returning a book removes its lending record.</footer>
+</main></body></html>
